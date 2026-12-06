@@ -5,8 +5,6 @@ import { Dna } from 'lucide-react';
 import Container from '../components/ui/Container';
 import { services } from '../data/services';
 import ServiceCard from '../components/services/ServiceCard';
-import ProcessTimeline from '../components/services/ProcessTimeline';
-import CtaBanner from '../components/home/CtaBanner';
 
 const Services = () => {
   return (
@@ -71,16 +69,13 @@ const Services = () => {
         <Container>
           <div className="space-y-16 sm:space-y-24">
             {services.map((service, index) => (
-              <div key={service.id || index}>
+              <div key={service.id || index} id={service.id} className="scroll-mt-28">
                 <ServiceCard service={service} reversed={index % 2 !== 0} index={index} />
               </div>
             ))}
           </div>
         </Container>
       </section>
-
-      <ProcessTimeline />
-      <CtaBanner />
     </>
   );
 };

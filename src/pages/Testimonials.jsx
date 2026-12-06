@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { Award } from 'lucide-react';
 import Container from '../components/ui/Container';
 import TestimonialCarousel from '../components/testimonials/TestimonialCarousel';
-import CtaBanner from '../components/home/CtaBanner';
 
 const Testimonials = () => {
   return (
@@ -65,7 +64,6 @@ const Testimonials = () => {
       </section>
 
       <TestimonialCarousel />
-      <CtaBanner />
     </>
   );
 };

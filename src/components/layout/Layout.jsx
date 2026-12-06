@@ -3,6 +3,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import ScrollToTop from './ScrollToTop';
 import PharmaBackground from '../ui/PharmaBackground';
+import FloatingWhatsApp from '../ui/FloatingWhatsApp';
 
 const Layout = () => {
   return (
@@ -15,6 +16,8 @@ const Layout = () => {
         <Outlet />
       </main>
       <Footer />
+      {/* Quick WhatsApp Protocol Consultation Widget */}
+      <FloatingWhatsApp />
     </div>
   );
 };

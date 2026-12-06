@@ -1,27 +1,19 @@
 const siteConfig = {
   companyName: "GrowMax",
-  tagline: "Advanced Computational Drug Discovery Solutions",
-  email: "contact@growmax.com",
-  phone: "+1 (555) 455-4477",
-  address: "1200 Discovery Lane, Suite 400, Cambridge, MA 02139",
-  workingHours: "Mon–Fri, 9:00 AM – 6:00 PM EST",
+  email: "growmaxgmx@gmail.com",
+  phone: "+91 63743 55102",
+  whatsapp: {
+    // E.164 phone number format without '+' or '-' or spaces
+    phoneNumber: "916374355102",
+    displayNumber: "+91 63743 55102",
+    defaultWelcomeMessage:
+      "Hello GrowMax! I would like to enquire about MD simulation and computational drug discovery services.",
+    autoReplyNotice: "We typically respond within 2–4 hours on WhatsApp.",
+  },
   contact: {
-    email: "contact@growmax.com",
-    phone: "+1 (555) 455-4477",
-    address: "1200 Discovery Lane, Suite 400, Cambridge, MA 02139",
-    workingHours: "Mon–Fri, 9:00 AM – 6:00 PM EST",
-  },
-  socials: {
-    linkedin: "https://linkedin.com",
-    twitter: "https://twitter.com",
-    facebook: "https://facebook.com",
-    instagram: "https://instagram.com",
-  },
-  social: {
-    linkedin: "https://linkedin.com",
-    twitter: "https://twitter.com",
-    facebook: "https://facebook.com",
-    instagram: "https://instagram.com",
+    email: "growmaxgmx@gmail.com",
+    phone: "+91 63743 55102",
+    whatsapp: "+91 63743 55102",
   },
   navLinks: [
     { name: "Home", label: "Home", path: "/" },

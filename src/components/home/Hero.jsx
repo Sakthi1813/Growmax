@@ -3,75 +3,7 @@ import { motion } from 'framer-motion';
 import { MessageSquare, ArrowRight, Dna } from 'lucide-react';
 import Button from '../ui/Button';
 import Container from '../ui/Container';
-
-function MolecularVisualization() {
-  return (
-    <div className="relative w-full max-w-lg mx-auto">
-      {/* Bioluminescent Backlight Glow */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-pharma/25 via-sky-500/15 to-teal-400/15 rounded-full blur-[80px] pointer-events-none" />
-
-      <motion.svg
-        animate={{ y: [0, -14, 0] }}
-        transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }}
-        viewBox="0 0 420 420"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-auto relative z-10 drop-shadow-[0_15px_35px_rgba(0,160,100,0.25)]"
-      >
-        <defs>
-          <filter id="pharma-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="6" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <g filter="url(#pharma-glow)">
-          {/* Covalent & Coordination Bonds */}
-          <line x1="210" y1="70" x2="120" y2="150" stroke="#00A064" strokeWidth="2.5" opacity="0.8" />
-          <line x1="210" y1="70" x2="300" y2="130" stroke="#0EA5E9" strokeWidth="2.5" opacity="0.8" />
-          <line x1="120" y1="150" x2="160" y2="260" stroke="#10B981" strokeWidth="2.5" opacity="0.8" />
-          <line x1="300" y1="130" x2="320" y2="240" stroke="#00A064" strokeWidth="2.5" opacity="0.8" />
-          <line x1="120" y1="150" x2="300" y2="130" stroke="#00A064" strokeWidth="1.2" opacity="0.35" strokeDasharray="5 4" />
-          <line x1="160" y1="260" x2="320" y2="240" stroke="#0EA5E9" strokeWidth="1.2" opacity="0.4" />
-          <line x1="160" y1="260" x2="210" y2="340" stroke="#00A064" strokeWidth="2.5" opacity="0.85" />
-          <line x1="320" y1="240" x2="210" y2="340" stroke="#10B981" strokeWidth="2.5" opacity="0.85" />
-          <line x1="55" y1="210" x2="120" y2="150" stroke="#0EA5E9" strokeWidth="2" opacity="0.6" />
-          <line x1="360" y1="170" x2="300" y2="130" stroke="#00A064" strokeWidth="2" opacity="0.6" />
-          <line x1="95" y1="320" x2="160" y2="260" stroke="#00A064" strokeWidth="2" opacity="0.6" />
-          <line x1="365" y1="315" x2="320" y2="240" stroke="#0EA5E9" strokeWidth="2" opacity="0.6" />
-
-          {/* Central Active Pocket / Protein Atoms */}
-          <circle cx="210" cy="70" r="16" fill="#00A064" />
-          <circle cx="210" cy="70" r="7" fill="#FFFFFF" opacity="0.8" />
-
-          <circle cx="120" cy="150" r="13" fill="#0EA5E9" />
-          <circle cx="120" cy="150" r="6" fill="#FFFFFF" opacity="0.75" />
-
-          <circle cx="300" cy="130" r="14" fill="#10B981" />
-          <circle cx="300" cy="130" r="6" fill="#FFFFFF" opacity="0.75" />
-
-          <circle cx="160" cy="260" r="13" fill="#FFFFFF" />
-          <circle cx="160" cy="260" r="6" fill="#00A064" />
-
-          <circle cx="320" cy="240" r="12" fill="#00A064" />
-          <circle cx="320" cy="240" r="5" fill="#FFFFFF" opacity="0.7" />
-
-          <circle cx="210" cy="340" r="17" fill="#0EA5E9" />
-          <circle cx="210" cy="340" r="7" fill="#FFFFFF" opacity="0.85" />
-
-          {/* Peripheral Ligand Coordination Atoms */}
-          <circle cx="55" cy="210" r="8" fill="#10B981" opacity="0.9" />
-          <circle cx="360" cy="170" r="8" fill="#FFFFFF" opacity="0.9" />
-          <circle cx="95" cy="320" r="8" fill="#0EA5E9" opacity="0.9" />
-          <circle cx="365" cy="315" r="8" fill="#00A064" opacity="0.9" />
-        </g>
-      </motion.svg>
-    </div>
-  );
-}
+import Molecular3DViewer from './Molecular3DViewer';
 
 export default function Hero() {
   return (
@@ -137,7 +69,7 @@ export default function Hero() {
 
             {/* Subtitle / Paragraph */}
             <p className="text-base sm:text-lg text-gray-200 mt-6 max-w-xl leading-relaxed font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.5)]">
-              We empower pharmaceutical teams and academic investigators with production-grade MD simulations (50–500 ns), high-throughput molecular docking, MM-GBSA binding free energies, PCA dynamics, and Free Energy Landscape (FEL) maps.
+              Production-grade MD simulations (50–500 ns) with RMSD, RMSF, HB &amp; Rg plots included, alongside molecular docking, MM-GBSA binding free energies, PCA dynamics, and FEL maps.
             </p>
 
             {/* Action Buttons */}
@@ -147,7 +79,7 @@ export default function Hero() {
                 to="/pricing"
                 className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold shadow-xl shadow-pharma/30"
               >
-                <span>Explore Packages &amp; Pricing</span>
+                <span>Explore Official Price List</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
 
@@ -171,22 +103,22 @@ export default function Hero() {
               </div>
               <div>
                 <p className="text-2xl sm:text-3xl font-extrabold text-sky-400 tracking-tight drop-shadow-sm">
-                  3–5 Days
+                  2–5 Days
                 </p>
-                <p className="text-xs text-gray-300 font-medium mt-1">Rapid Turnaround</p>
+                <p className="text-xs text-gray-300 font-medium mt-1">Delivery (100–300 ns)</p>
               </div>
               <div>
                 <p className="text-2xl sm:text-3xl font-extrabold text-teal-300 tracking-tight drop-shadow-sm">
                   100%
                 </p>
-                <p className="text-xs text-gray-300 font-medium mt-1">Publication Ready</p>
+                <p className="text-xs text-gray-300 font-medium mt-1">RMSD, RMSF, HB &amp; Rg</p>
               </div>
             </div>
           </motion.div>
 
-          {/* Right column – 3D Molecular Simulation Visualization */}
-          <div className="hidden lg:block lg:col-span-5">
-            <MolecularVisualization />
+          {/* Right column – Interactive 3D Molecular Simulation Structure */}
+          <div className="lg:col-span-5 mt-2 lg:mt-0">
+            <Molecular3DViewer />
           </div>
         </div>
       </Container>

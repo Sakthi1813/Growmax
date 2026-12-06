@@ -10,6 +10,7 @@ import {
   Clock,
   CheckCircle2,
 } from 'lucide-react';
+import { useCurrency } from '../../hooks/useCurrency';
 
 const iconMap = {
   Target,
@@ -22,6 +23,8 @@ const iconMap = {
 
 const ServiceCard = ({ service, index, reversed }) => {
   const IconComponent = iconMap[service.icon] || Target;
+  const { currency } = useCurrency();
+  const activePricing = service.pricingByCurrency?.[currency] || service.pricing;
 
   return (
     <motion.div
@@ -52,9 +55,9 @@ const ServiceCard = ({ service, index, reversed }) => {
               <span>{service.turnaround}</span>
             </div>
           )}
-          {service.pricing && (
+          {activePricing && (
             <div className="inline-flex items-center text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-500/10 dark:bg-sky-500/15 border border-sky-500/25 rounded-full px-3 py-1">
-              {service.pricing}
+              {activePricing}
             </div>
           )}
         </div>

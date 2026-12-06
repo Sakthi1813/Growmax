@@ -56,7 +56,7 @@ export default function CtaBanner() {
             </h2>
 
             <p className="text-base sm:text-lg mt-5 text-gray-200 leading-relaxed">
-              Consult with our computational biophysicists today. Whether you need an individual 50 ns run or high-throughput virtual screening of 50+ candidates, we deliver publication-grade data in 3–5 business days.
+              Consult directly via WhatsApp or email. Whether you need a 100 ns run (up to 2 days), 200 ns (up to 3 days), 300 ns (up to 5 days), or custom docking libraries, RMSD, RMSF, HB &amp; Rg plots are always included.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">

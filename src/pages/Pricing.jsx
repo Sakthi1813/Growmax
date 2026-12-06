@@ -2,32 +2,32 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Dna, Wrench, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Dna, Wrench, ArrowRight, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
 import Container from '../components/ui/Container';
 import SectionTitle from '../components/ui/SectionTitle';
-import PricingCard from '../components/pricing/PricingCard';
-import ComparisonTable from '../components/pricing/ComparisonTable';
 import PricingFaq from '../components/pricing/PricingFaq';
-import CtaBanner from '../components/home/CtaBanner';
 import CurrencyToggle from '../components/ui/CurrencyToggle';
 import {
-  pricing,
   mdSimulationPricing,
   addOnPricing,
   dockingPricing,
   reportPricing,
-  currencySymbols,
+  EXCHANGE_RATES,
 } from '../data/pricing';
 import { useCurrency } from '../hooks/useCurrency';
-import useScrollReveal from '../hooks/useScrollReveal';
 
-// ── Helper: show price with proper currency display ──────────────────
-function FormatCell({ val, symbol, note }) {
+// ── Helper: show price with proper currency formatting & optional suffix (*) ──
+function FormatCell({ val, symbol, note, suffix = '', decimals = 0 }) {
   if (val != null) {
-    const formatted = typeof val === 'number' ? val.toLocaleString('en-US') : val;
+    const formatted =
+      typeof val === 'number'
+        ? decimals > 0
+          ? val.toFixed(decimals)
+          : val.toLocaleString('en-IN')
+        : val;
     return (
       <span className="font-bold text-navy dark:text-emerald-400">
-        {symbol}{formatted}
+        {symbol}{formatted}{suffix}
       </span>
     );
   }
@@ -38,8 +38,8 @@ function FormatCell({ val, symbol, note }) {
   );
 }
 
-// ── Pricing table row ───────────────────────────────────────────────
-function TableRow({ cells, isHeader, shade }) {
+// ── Pricing table row ─────────────────────────────────────────────────────────
+function TableRow({ cells, isHeader, shade, highlightCol }) {
   const Tag = isHeader ? 'th' : 'td';
   const baseRow = isHeader
     ? 'bg-gradient-to-r from-[#041D3C] to-[#04281E] text-white border-b border-emerald-500/30'
@@ -49,34 +49,41 @@ function TableRow({ cells, isHeader, shade }) {
 
   return (
     <tr className={`border-b border-gray-150 dark:border-white/5 transition-colors ${baseRow}`}>
-      {cells.map((cell, i) => (
-        <Tag
-          key={i}
-          className={`py-3.5 px-5 text-sm ${
-            isHeader
-              ? 'font-bold text-left tracking-wide'
-              : i === 0
-              ? 'font-medium text-navy dark:text-gray-200'
-              : 'text-center text-muted dark:text-gray-300'
-          }`}
-        >
-          {cell}
-        </Tag>
-      ))}
+      {cells.map((cell, i) => {
+        const isActiveCol = highlightCol != null && i === highlightCol;
+        return (
+          <Tag
+            key={i}
+            className={`py-3.5 px-4 sm:px-5 text-sm ${
+              isHeader
+                ? `font-bold tracking-wide ${i === 0 ? 'text-left' : 'text-center'} ${
+                    isActiveCol ? 'text-emerald-300 underline decoration-emerald-400 underline-offset-4' : ''
+                  }`
+                : i === 0
+                ? 'font-medium text-navy dark:text-gray-200 text-left'
+                : `text-center text-muted dark:text-gray-300 ${
+                    isActiveCol ? 'bg-emerald-500/5 dark:bg-emerald-400/5' : ''
+                  }`
+            }`}
+          >
+            {cell}
+          </Tag>
+        );
+      })}
     </tr>
   );
 }
 
-function PricingTable({ headers, rows }) {
+function PricingTable({ headers, rows, highlightCol }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-gray-200/80 dark:border-white/10 shadow-lg dark:shadow-2xl backdrop-blur-xl">
       <table className="w-full min-w-[520px] border-collapse">
         <thead>
-          <TableRow cells={headers} isHeader />
+          <TableRow cells={headers} isHeader highlightCol={highlightCol} />
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <TableRow key={i} cells={row} shade={i % 2 !== 0} />
+            <TableRow key={i} cells={row} shade={i % 2 !== 0} highlightCol={highlightCol} />
           ))}
         </tbody>
       </table>
@@ -84,72 +91,54 @@ function PricingTable({ headers, rows }) {
   );
 }
 
-// ── Main Pricing Grid ───────────────────────────────────────────────
-const PricingGrid = () => {
-  const { ref, isInView } = useScrollReveal();
-  return (
-    <div ref={ref}>
-      <motion.div
-        className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto"
-        initial={{ opacity: 0, y: 40 }}
-        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-        transition={{ duration: 0.6 }}
-      >
-        {pricing.map((tier, index) => (
-          <motion.div
-            key={tier.id || index}
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.5, delay: index * 0.12 }}
-          >
-            <PricingCard tier={tier} />
-          </motion.div>
-        ))}
-      </motion.div>
-    </div>
-  );
-};
-
-// ── Page ────────────────────────────────────────────────────────────
+// ── Page ──────────────────────────────────────────────────────────────────────
 const Pricing = () => {
   const { currency } = useCurrency();
+  const activeColIdx = currency === 'INR' ? 1 : currency === 'USD' ? 2 : 3;
 
-  // Helper row builder
+  // 1. MD Simulation rows
   const mdRows = mdSimulationPricing.map((r) => [
     r.length,
-    <FormatCell val={r.inr} symbol="₹" />,
-    <FormatCell val={r.usd} symbol="$" />,
-    <FormatCell val={r.eur} symbol="€" />,
+    <FormatCell val={r.inr} symbol="₹" suffix="*" />,
+    <FormatCell val={r.usd} symbol="$" suffix="*" decimals={2} />,
+    <FormatCell val={r.eur} symbol="€" suffix="*" decimals={2} />,
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-pharma dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 whitespace-nowrap">
+      <Clock size={11} />
+      {r.turnaround}
+    </span>,
   ]);
 
+  // 2. Add-on Analyses rows
   const addOnRows = addOnPricing.map((r) => [
     r.service,
-    <FormatCell val={r.inr} symbol="₹" note={r.inrNote} />,
-    <FormatCell val={r.usd} symbol="$" />,
-    <FormatCell val={r.eur} symbol="€" />,
+    <FormatCell val={r.inr} symbol="₹" note={r.note} />,
+    <FormatCell val={r.usd} symbol="$" note={r.note} decimals={2} />,
+    <FormatCell val={r.eur} symbol="€" note={r.note} decimals={2} />,
   ]);
 
+  // 3. Docking rows
   const dockingRows = dockingPricing.map((r) => [
     r.service,
     <FormatCell val={r.inr} symbol="₹" note={r.note} />,
-    <FormatCell val={r.usd} symbol="$" note={r.note} />,
-    <FormatCell val={r.eur} symbol="€" note={r.note} />,
+    <FormatCell val={r.usd} symbol="$" note={r.note} decimals={2} />,
+    <FormatCell val={r.eur} symbol="€" note={r.note} decimals={2} />,
   ]);
 
+  // 4. Reports rows
   const reportRows = reportPricing.map((r) => [
     r.type,
     <FormatCell val={r.inr} symbol="₹" />,
-    <FormatCell val={r.usd} symbol="$" />,
-    <FormatCell val={r.eur} symbol="€" />,
+    <FormatCell val={r.usd} symbol="$" decimals={2} />,
+    <FormatCell val={r.eur} symbol="€" decimals={2} />,
   ]);
 
   return (
     <>
       <Helmet>
-        <title>Pricing &amp; Deliverables | GrowMax Computational Drug Discovery</title>
+        <title>Official Price List | GrowMax</title>
         <meta
           name="description"
-          content="Explore GrowMax's official audited pricing for MD simulation (50–500 ns), molecular docking, MM-GBSA, PCA, FEL, and publication-ready reports in ₹ INR, $ USD, and € EUR."
+          content="Explore GrowMax's official pricing in Indian Rupees (₹ INR) with converted USD ($) and EUR (€) equivalents for MD simulation, molecular docking, MM-GBSA, PCA, FEL, and research reports."
         />
       </Helmet>
 
@@ -189,11 +178,11 @@ const Pricing = () => {
           </nav>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-4">
             <Dna size={14} />
-            <span>Audited Official Rate Card (₹ INR / $ USD / € EUR)</span>
+            <span>Base Rate Card (₹ INR &rarr; $ USD / € EUR)</span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">Transparent Research Pricing</h1>
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">Service Pricing &amp; Turnaround</h1>
           <p className="text-gray-300 mt-3 max-w-2xl mx-auto leading-relaxed">
-            Dedicated rates for Indian academic researchers &amp; international biopharma organizations. Select your preferred currency below to preview package rates.
+            All baseline rates are in Indian Rupees (₹ INR), automatically converted to US Dollars ($ USD) and Euros (€ EUR).
           </p>
           <div className="mt-8 flex justify-center">
             <CurrencyToggle />
@@ -201,71 +190,84 @@ const Pricing = () => {
         </Container>
       </section>
 
-      {/* Package Cards */}
+      {/* Main Price List Tables */}
       <section className="py-20 relative">
         <Container>
           <SectionTitle
-            title="Service Packages"
-            subtitle="Pre-bundled end-to-end analytical suites for the most common computational drug discovery projects."
-          />
-          <div className="mt-14">
-            <PricingGrid />
-          </div>
-        </Container>
-      </section>
-
-      {/* Detailed Price Lists */}
-      <section className="py-20 relative">
-        <Container>
-          <SectionTitle
-            title="A La Carte Analytical Price List"
-            subtitle="Pick exactly the services you need — compare domestic India (₹), International ($ USD), and Europe (€ EUR) side-by-side."
+            title="Final Analytical Price List"
+            subtitle={`INR (₹) base pricing converted directly to USD (1 USD ≈ ₹${EXCHANGE_RATES.USD_IN_INR.toFixed(2)}) and EUR (1 EUR ≈ ₹${EXCHANGE_RATES.EUR_IN_INR.toFixed(2)}).`}
           />
 
-          <div className="mt-14 grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {/* MD Simulation */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="backdrop-blur-xl p-6 rounded-2xl bg-white/70 dark:bg-[#0C1527]/70 border border-gray-200/70 dark:border-white/10"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xl font-bold text-navy dark:text-white">MD Simulation</h3>
-                <span className="text-[11px] font-bold text-pharma bg-pharma/10 px-2.5 py-0.5 rounded-full border border-pharma/20">
-                  Apo-Protein Baseline
-                </span>
+          {/* Full-width Featured MD Simulation Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mt-14 backdrop-blur-xl p-6 sm:p-8 rounded-2xl bg-white/80 dark:bg-[#0C1527]/80 border border-gray-200/80 dark:border-white/10 shadow-xl"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="text-2xl font-bold text-navy dark:text-white">MD Simulation (50–500 ns)</h3>
+              <span className="text-xs font-bold text-pharma dark:text-emerald-400 bg-pharma/10 px-3 py-1 rounded-full border border-pharma/20">
+                *For Apo-Protein Only
+              </span>
+            </div>
+            <p className="text-muted dark:text-gray-300 text-xs sm:text-sm mb-6 leading-relaxed">
+              For all MD runs, <strong>RMSD, RMSF, H-Bond (HB) &amp; Rg plots</strong> and raw data will be given. Extra charges apply for any additional analyses or custom adjustments.
+            </p>
+
+            <PricingTable
+              headers={['Length', 'INR (₹)', 'USD ($)', 'EUR (€)', 'Turnaround']}
+              rows={mdRows}
+              highlightCol={activeColIdx}
+            />
+
+            {/* Explicit Delivery & Policy Callout */}
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-4 text-xs sm:text-sm text-navy dark:text-gray-200 flex items-start gap-3">
+                <CheckCircle2 size={18} className="text-pharma dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-navy dark:text-white mb-1">Included Plots &amp; Timelines</p>
+                  <p className="text-muted dark:text-gray-300 leading-relaxed">
+                    RMSD, RMSF, HB &amp; Rg plots included in every run. Turnaround: <strong>100 ns</strong> (up to 2 days), <strong>200 ns</strong> (up to 3 days), <strong>300 ns</strong> (up to 5 days).
+                  </p>
+                </div>
               </div>
-              <p className="text-muted dark:text-gray-400 text-xs sm:text-sm mb-5 leading-relaxed">
-                Includes RMSD, RMSF, H-bond &amp; Rg plots + raw trajectory data. Custom quote for protein–ligand complexes &amp; membrane systems.
-              </p>
-              <PricingTable
-                headers={['Length', '🇮🇳 India (₹)', '🌍 Intl ($)', '🇪🇺 Europe (€)']}
-                rows={mdRows}
-              />
-            </motion.div>
+              <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-4 text-xs sm:text-sm text-navy dark:text-gray-200 flex items-start gap-3">
+                <AlertCircle size={18} className="text-amber-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-navy dark:text-white mb-1">Extra Charges Policy</p>
+                  <p className="text-muted dark:text-gray-300 leading-relaxed">
+                    Base prices marked with <strong>*</strong> are for apo-protein only. Anything extra (protein–ligand, membrane proteins, MM-GBSA, PCA, FEL, PyMOL video, etc.) incurs extra charges.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
 
+          {/* Add-on Analyses, Docking, and Reports */}
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-10">
             {/* Add-on Analyses */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="backdrop-blur-xl p-6 rounded-2xl bg-white/70 dark:bg-[#0C1527]/70 border border-gray-200/70 dark:border-white/10"
+              className="backdrop-blur-xl p-6 rounded-2xl bg-white/75 dark:bg-[#0C1527]/75 border border-gray-200/70 dark:border-white/10"
             >
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xl font-bold text-navy dark:text-white">Add-on Analyses</h3>
                 <span className="text-[11px] font-bold text-sky-600 dark:text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-full border border-sky-500/20">
-                  Biophysical Insights
+                  Extra Charges Applied
                 </span>
               </div>
               <p className="text-muted dark:text-gray-400 text-xs sm:text-sm mb-5 leading-relaxed">
-                Available as add-ons to any MD trajectory order for deeper thermodynamic insights.
+                Optional thermodynamic, conformational, and visualization analyses beyond included RMSD/RMSF/HB/Rg plots.
               </p>
               <PricingTable
-                headers={['Service', '🇮🇳 India (₹)', '🌍 Intl ($)', '🇪🇺 Europe (€)']}
+                headers={['Service', 'INR (₹)', 'USD ($)', 'EUR (€)']}
                 rows={addOnRows}
+                highlightCol={activeColIdx}
               />
             </motion.div>
 
@@ -275,72 +277,76 @@ const Pricing = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.15 }}
-              className="backdrop-blur-xl p-6 rounded-2xl bg-white/70 dark:bg-[#0C1527]/70 border border-gray-200/70 dark:border-white/10"
+              className="backdrop-blur-xl p-6 rounded-2xl bg-white/75 dark:bg-[#0C1527]/75 border border-gray-200/70 dark:border-white/10"
             >
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xl font-bold text-navy dark:text-white">Molecular Docking</h3>
                 <span className="text-[11px] font-bold text-teal-600 dark:text-teal-400 bg-teal-500/10 px-2.5 py-0.5 rounded-full border border-teal-500/20">
-                  Virtual Screening
+                  Ligand Screening
                 </span>
               </div>
               <p className="text-muted dark:text-gray-400 text-xs sm:text-sm mb-5 leading-relaxed">
-                Predict binding affinities and interaction diagrams. Scales with library volume.
+                Binding affinity prediction and docking pose analysis across individual ligands or bulk screening libraries.
               </p>
               <PricingTable
-                headers={['Package', '🇮🇳 India (₹)', '🌍 Intl ($)', '🇪🇺 Europe (€)']}
+                headers={['Service', 'INR (₹)', 'USD ($)', 'EUR (€)']}
                 rows={dockingRows}
-              />
-            </motion.div>
-
-            {/* Reports */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="backdrop-blur-xl p-6 rounded-2xl bg-white/70 dark:bg-[#0C1527]/70 border border-gray-200/70 dark:border-white/10"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xl font-bold text-navy dark:text-white">Research Reports</h3>
-                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                  Nature / ACS Standard
-                </span>
-              </div>
-              <p className="text-muted dark:text-gray-400 text-xs sm:text-sm mb-5 leading-relaxed">
-                Publication-grade scientific documentation formatted to peer-reviewed journal standards.
-              </p>
-              <PricingTable
-                headers={['Report Type', '🇮🇳 India (₹)', '🌍 Intl ($)', '🇪🇺 Europe (€)']}
-                rows={reportRows}
+                highlightCol={activeColIdx}
               />
             </motion.div>
           </div>
 
-          {/* Adjustment note card */}
+          {/* Reports */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-10 backdrop-blur-xl p-6 rounded-2xl bg-white/75 dark:bg-[#0C1527]/75 border border-gray-200/70 dark:border-white/10"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xl font-bold text-navy dark:text-white">Research Reports</h3>
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                Documentation Add-ons
+              </span>
+            </div>
+            <p className="text-muted dark:text-gray-400 text-xs sm:text-sm mb-5 leading-relaxed">
+              Structured scientific documentation from quick summaries to full publication-formatted manuscripts.
+            </p>
+            <PricingTable
+              headers={['Report Type', 'INR (₹)', 'USD ($)', 'EUR (€)']}
+              rows={reportRows}
+              highlightCol={activeColIdx}
+            />
+          </motion.div>
+
+          {/* Custom System Adjustment note card */}
           <div className="mt-12 backdrop-blur-xl bg-gradient-to-br from-emerald-500/10 via-sky-500/5 to-teal-500/10 border border-emerald-500/30 rounded-2xl p-7 text-navy dark:text-gray-200 shadow-xl">
             <div className="flex items-center gap-2 mb-3">
               <Wrench size={18} className="text-pharma dark:text-emerald-400" />
-              <h4 className="font-bold text-base text-navy dark:text-white">Custom System Protocol Adjustments</h4>
+              <h4 className="font-bold text-base text-navy dark:text-white">
+                Custom Quote Adjustments for Other Systems
+              </h4>
             </div>
             <p className="text-sm text-muted dark:text-gray-300 mb-4 leading-relaxed">
-              We specialize in non-standard macromolecular assemblies. Reach out for custom protocols &amp; multi-replicate volume discounts:
+              Base MD simulation pricing is for <strong>apo-protein only</strong>. Custom quote adjustments and extra charges apply for specialized systems:
             </p>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-ink/90 dark:text-gray-200">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-ink/90 dark:text-gray-200">
               <li className="flex items-center gap-2">
                 <CheckCircle2 size={16} className="text-pharma dark:text-emerald-400 shrink-0" />
-                Protein–protein &amp; protein–DNA complexes
+                Protein–protein or protein–DNA complexes
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 size={16} className="text-pharma dark:text-emerald-400 shrink-0" />
-                Multi-ligand binding pockets &amp; allosteric systems
+                Protein–ligand complex simulations
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 size={16} className="text-pharma dark:text-emerald-400 shrink-0" />
-                Membrane protein bilayers (POPC / lipid vesicles)
+                Membrane protein simulations
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 size={16} className="text-pharma dark:text-emerald-400 shrink-0" />
-                Replicate trajectory runs (volume discounts applied)
+                Replicates: discount available
               </li>
             </ul>
             <div className="mt-6">
@@ -356,24 +362,8 @@ const Pricing = () => {
         </Container>
       </section>
 
-      {/* Feature Comparison */}
-      <section className="py-20 relative">
-        <Container>
-          <SectionTitle
-            title="Package Deliverable Matrix"
-            subtitle="Compare computational methodology, turnaround times, and post-simulation advisory support."
-          />
-          <div className="mt-14">
-            <ComparisonTable />
-          </div>
-        </Container>
-      </section>
-
       {/* FAQs */}
       <PricingFaq />
-
-      {/* CTA */}
-      <CtaBanner />
     </>
   );
 };

@@ -1,28 +1,23 @@
 export const faqs = [
   {
-    question: "What is the typical turnaround time?",
+    question: "What is the turnaround time for MD simulations?",
     answer:
-      "Turnaround depends on the complexity of your project. Basic analyses like Molecular Docking typically take 3–5 business days, while comprehensive studies including MD Simulation and FEL can take 5–8 business days. We always provide a timeline estimate before starting.",
+      "Delivery times scale with trajectory length: 100 ns runs take up to 2 days, 200 ns runs take up to 3 days, and 300 ns runs take up to 5 days. Timelines for 500 ns runs, multi-ligand docking batches, or custom add-on studies are confirmed upon enquiry.",
   },
   {
-    question: "How do you ensure data confidentiality?",
+    question: "What plots and data are included by default in MD simulations?",
     answer:
-      "We take data security very seriously. All project data is handled under strict NDA agreements, stored on encrypted servers, and accessible only to assigned team members. We comply with industry-standard data protection protocols.",
+      "For every MD simulation, RMSD, RMSF, Hydrogen Bond (HB), and Radius of Gyration (Rg) plots along with raw data are provided. Any additional analyses (such as MM-GBSA, PCA, FEL, or PyMOL videos) or custom requests attract extra charges.",
   },
   {
-    question: "Can you handle custom or non-standard projects?",
+    question: "What systems require custom quote adjustments?",
     answer:
-      "Absolutely. Our team has extensive experience with diverse computational challenges. If your project requires a custom approach, we'll work with you during the consultation phase to design a tailored workflow that meets your specific needs.",
+      "Listed MD simulation baseline rates apply to apo-protein systems only. Protein–protein complexes, protein–DNA complexes, protein–ligand complexes, and membrane protein systems require custom quote adjustments. Discounts are available for replicate runs.",
   },
   {
-    question: "What if I need revisions to the analysis?",
+    question: "How are USD ($) and EUR (€) prices calculated?",
     answer:
-      "We include one round of revisions in all our plans at no extra cost. Additional revisions or extended analyses can be arranged at a reasonable fee. Our goal is to ensure you're fully satisfied with the results.",
-  },
-  {
-    question: "Do you offer academic or volume discounts?",
-    answer:
-      "Yes, we offer special pricing for academic institutions and bulk projects. Contact us with details about your research, and we'll provide a customized quote.",
+      "All service rates are set in Indian Rupees (₹ INR). USD ($) and EUR (€) amounts displayed across the site are direct currency conversions of our INR rates (1 USD ≈ ₹93.20 and 1 EUR ≈ ₹100.80).",
   },
 ];
 

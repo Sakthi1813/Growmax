@@ -11,9 +11,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const EMAILJS_CONFIG = {
-  SERVICE_ID:  'YOUR_SERVICE_ID',    // e.g. 'service_abc123'
-  TEMPLATE_ID: 'YOUR_TEMPLATE_ID',   // e.g. 'template_xyz789'
-  PUBLIC_KEY:  'YOUR_PUBLIC_KEY',    // e.g. 'user_AbCdEfGhIj'
+  SERVICE_ID: 'service_bs58dv9',    // e.g. 'service_abc123'
+  TEMPLATE_ID: 'template_wfk5mxq',   // e.g. 'template_xyz789'
+  PUBLIC_KEY: 'mpO978QxDSXt5_D3-',    // e.g. 'user_AbCdEfGhIj'
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24,10 +24,10 @@ export const EMAILJS_CONFIG = {
 //  {{phone}}           — sender's phone number
 //  {{organization}}    — sender's organisation
 //  {{service}}         — service they're interested in
-//  {{plan}}            — preferred plan (Basic / Standard / Premium)
+//  {{plan}}            — simulation length / study scope
 //  {{message}}         — their message
-//  {{to_email}}        — your receiving email (set in template or here)
+//  {{to_email}}        — your receiving email (growmaxgmx@gmail.com)
 //  {{reply_to}}        — same as from_email (for easy reply)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const RECIPIENT_EMAIL = 'your@email.com'; // Replace with your real email
+export const RECIPIENT_EMAIL = 'growmaxgmx@gmail.com';

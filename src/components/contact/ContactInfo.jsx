@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Phone, Clock } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import siteConfig from '../../data/siteConfig';
 
 const WhatsAppIcon = ({ className = 'w-5 h-5' }) => (
@@ -38,12 +38,6 @@ const infoItems = [
     text: siteConfig.phone,
     href: `tel:+${whatsappNumber}`,
     label: 'Phone Contact',
-  },
-  {
-    icon: Clock,
-    text: '100 ns: Up to 2 days • 200 ns: Up to 3 days • 300 ns: Up to 5 days',
-    href: null,
-    label: 'MD Delivery Timelines',
   },
 ];
 

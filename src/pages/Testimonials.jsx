@@ -58,7 +58,7 @@ const Testimonials = () => {
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">Peer Validations &amp; Reviews</h1>
           <p className="text-gray-300 mt-3 max-w-2xl mx-auto leading-relaxed">
-            Trusted by biopharmaceutical discovery teams and university institutes worldwide for rigorous, reproducible in silico biophysics.
+            Real feedback shared directly by researchers and biotech teams using GrowMax&apos;s computational drug discovery services.
           </p>
         </Container>
       </section>

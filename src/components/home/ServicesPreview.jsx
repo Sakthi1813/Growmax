@@ -49,7 +49,7 @@ export default function ServicesPreview() {
     : '';
 
   return (
-    <section className="py-24 relative overflow-hidden">
+    <section className="pt-16 pb-10 relative overflow-hidden">
       <Container className="relative z-10">
         <SectionTitle
           title="Core Computational Services"
@@ -120,9 +120,9 @@ export default function ServicesPreview() {
           })}
         </div>
 
-        <div className="flex justify-center mt-12">
+        <div className="flex justify-center mt-10">
           <Button variant="outline" to="/services">
-            View All Services &amp; Methodology
+            View All Services
           </Button>
         </div>
       </Container>

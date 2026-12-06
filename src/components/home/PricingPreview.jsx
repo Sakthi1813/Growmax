@@ -41,7 +41,7 @@ export default function PricingPreview() {
   const { currency } = useCurrency();
 
   return (
-    <section className="py-24 relative overflow-hidden">
+    <section className="pt-10 pb-20 relative overflow-hidden">
       <Container className="relative z-10">
         <SectionTitle
           title="Official Research Price List"

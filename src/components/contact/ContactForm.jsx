@@ -38,9 +38,9 @@ const schema = z.object({
 
 const scopeOptions = [
   { value: '50 ns MD Simulation',                label: '50 ns MD Simulation (Apo-Protein Baseline)' },
-  { value: '100 ns MD Simulation (Up to 2 days)', label: '100 ns MD Simulation (Delivery: Up to 2 days)' },
-  { value: '200 ns MD Simulation (Up to 3 days)', label: '200 ns MD Simulation (Delivery: Up to 3 days)' },
-  { value: '300 ns MD Simulation (Up to 5 days)', label: '300 ns MD Simulation (Delivery: Up to 5 days)' },
+  { value: '100 ns MD Simulation',               label: '100 ns MD Simulation' },
+  { value: '200 ns MD Simulation',               label: '200 ns MD Simulation' },
+  { value: '300 ns MD Simulation',               label: '300 ns MD Simulation' },
   { value: '500 ns MD Simulation',                label: '500 ns MD Simulation' },
   { value: 'Docking / Add-on Analysis Only',      label: 'Molecular Docking / Add-on Analysis (MM-GBSA, PCA, FEL)' },
   { value: 'Research Report',                     label: 'Research Report (Summary / Full / Manuscript-Ready)' },

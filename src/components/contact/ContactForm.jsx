@@ -32,20 +32,8 @@ const schema = z.object({
     }),
   organization: z.string().optional(),
   service:      z.string().min(1, 'Please select a service'),
-  scope:        z.string().min(1, 'Please select a simulation duration or project scope'),
   message:      z.string().min(10, 'Message must be at least 10 characters'),
 });
-
-const scopeOptions = [
-  { value: '50 ns MD Simulation',                label: '50 ns MD Simulation (Apo-Protein Baseline)' },
-  { value: '100 ns MD Simulation',               label: '100 ns MD Simulation' },
-  { value: '200 ns MD Simulation',               label: '200 ns MD Simulation' },
-  { value: '300 ns MD Simulation',               label: '300 ns MD Simulation' },
-  { value: '500 ns MD Simulation',                label: '500 ns MD Simulation' },
-  { value: 'Docking / Add-on Analysis Only',      label: 'Molecular Docking / Add-on Analysis (MM-GBSA, PCA, FEL)' },
-  { value: 'Research Report',                     label: 'Research Report (Summary / Full / Manuscript-Ready)' },
-  { value: 'Custom Quote',                        label: 'Custom System (Protein–Ligand / Complex / Membrane Protein)' },
-];
 
 // Check if real EmailJS keys are configured
 const isEmailJSConfigured =
@@ -76,7 +64,6 @@ export default function ContactForm() {
       phone:        '',
       organization: '',
       service:      searchParams.get('service') || '',
-      scope:        searchParams.get('scope') || '',
       message:      '',
     },
   });
@@ -91,7 +78,6 @@ export default function ContactForm() {
       `📱 *Phone:* ${data.phone || 'Not provided'}`,
       `🏢 *Organization:* ${data.organization || 'Not provided'}`,
       `🧪 *Service:* ${data.service}`,
-      `⏱️ *Duration / Scope:* ${data.scope}`,
       '',
       '📝 *Study Parameters & Brief:*',
       data.message,
@@ -132,7 +118,7 @@ export default function ContactForm() {
             phone:        data.phone        || 'Not provided',
             organization: data.organization || 'Not provided',
             service:      data.service,
-            plan:         data.scope,
+            plan:         data.service,
             message:      data.message,
           },
           EMAILJS_CONFIG.PUBLIC_KEY,
@@ -190,7 +176,7 @@ export default function ContactForm() {
               <span className="text-gray-400 font-normal">To: {siteConfig.whatsapp?.displayNumber}</span>
             </div>
             <p><strong className="text-navy dark:text-white">Client:</strong> {submittedData.fullName} ({submittedData.email})</p>
-            <p><strong className="text-navy dark:text-white">Service:</strong> {submittedData.service} &bull; Scope: {submittedData.scope}</p>
+            <p><strong className="text-navy dark:text-white">Service:</strong> {submittedData.service}</p>
             <p className="truncate"><strong className="text-navy dark:text-white">Brief:</strong> {submittedData.message}</p>
           </div>
         )}
@@ -296,26 +282,6 @@ export default function ContactForm() {
           ))}
         </select>
         {errors.service && <p className="text-red-500 text-xs mt-1.5">{errors.service.message}</p>}
-      </div>
-
-      {/* Simulation Duration / Project Scope (replaces Basic/Standard/Premium) */}
-      <div className="mt-6">
-        <label htmlFor="scope" className="block text-xs font-bold uppercase tracking-wider text-navy dark:text-gray-200 mb-2">
-          Simulation Duration / Project Scope <span className="text-red-500">*</span>
-        </label>
-        <select
-          id="scope"
-          {...register('scope')}
-          className={inputClass(errors.scope)}
-        >
-          <option value="" disabled>Select duration or scope</option>
-          {scopeOptions.map((opt) => (
-            <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#0A1220] text-navy dark:text-white">
-              {opt.label}
-            </option>
-          ))}
-        </select>
-        {errors.scope && <p className="text-red-500 text-xs mt-1.5">{errors.scope.message}</p>}
       </div>
 
       {/* Message */}
